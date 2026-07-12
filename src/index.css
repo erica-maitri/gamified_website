@@ -1,0 +1,55 @@
+/* ==========================================================================
+   GLOBAL DESIGN SYSTEM & THEME
+   ========================================================================== */
+:root {
+  --font-serif: 'Cinzel', Georgia, serif;
+  --font-ancient: 'Cinzel Decorative', 'Cinzel', Georgia, serif;
+  --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  
+  /* Palette - Theme: Mysterious Ancient Library (Warm gold & dark accents) */
+  --bg-primary: #0a0806;
+  --bg-secondary: #120f0d;
+  
+  --color-gold: #d4af37;
+  --color-gold-glow: rgba(212, 175, 55, 0.3);
+  --color-text-primary: #f5f0eb;
+  --color-text-secondary: #b5a99e;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  scroll-behavior: smooth;
+  background-color: var(--bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: #332820;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-gold);
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}

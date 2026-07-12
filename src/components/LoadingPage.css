@@ -1,0 +1,362 @@
+/* ==========================================================================
+   DESIGN SYSTEM & VARIABLES (SCOPED FOR LOADING SYSTEM)
+   ========================================================================== */
+
+/* ==========================================================================
+   FULLSCREEN VIDEO LOADER
+   ========================================================================== */
+.loader-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh; /* Dynamic Viewport Height for mobile */
+  background-color: #0a0806; /* Fallback dark bg matching var(--bg-primary) */
+  background-image: url('../assets/ff.webp');
+  background-size: cover;
+  background-position: center center;
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), 
+              visibility 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+  visibility: visible;
+}
+
+/* Video covers the entire container without distorting on landscape */
+.loader-container video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+
+/* On portrait screens (like mobile 9:16), use 'cover' so that the video fills the screen and elements flow all the way to the top. */
+@media (max-aspect-ratio: 1/1) {
+  .loader-container video {
+    object-fit: cover;
+  }
+}
+
+/* Ambient particle canvas on top of video, below loader UI */
+#loader-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+/* Loader UI elements overlay */
+.loader-overlay-content {
+  position: absolute;
+  bottom: 4vh;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+/* Class added via JS to reveal canvas particles and loading circle/text when video ends */
+.overlay-visible #loader-canvas,
+.overlay-visible .loader-overlay-content {
+  opacity: 1 !important;
+}
+
+/* Status Loading text */
+.loader-status-text {
+  position: absolute;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.25em; /* Proper spacing for ancient look */
+  color: #423719; /* Blackish golden color */
+  text-shadow: 0 0 4px rgba(212, 175, 55, 0.2);
+  animation: pulseText 2s infinite ease-in-out;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+  white-space: nowrap;
+}
+
+/* Mystery Magic Circle Loader */
+.mystery-loader {
+  position: absolute;
+  width: 70px;
+  height: 70px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+.magic-circle {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 6px rgba(66, 55, 25, 0.4));
+  animation: circleBreathe 4s ease-in-out infinite;
+}
+
+.outer-ring {
+  transform-origin: 50px 50px;
+  animation: spinClockwise 12s linear infinite;
+}
+
+.inner-ring {
+  transform-origin: 50px 50px;
+  animation: spinCounterClockwise 8s linear infinite;
+}
+
+.core-node {
+  animation: corePulse 2s ease-in-out infinite;
+}
+
+/* Interaction wrapper to overlay them in the exact same position */
+.loader-interaction-wrapper {
+  position: relative;
+  width: 280px;
+  height: 80px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* When loaded, fade out the spinner and fade in the Unfold the Realm text */
+.overlay-visible.loader-loaded .mystery-loader {
+  opacity: 0;
+  visibility: hidden;
+  transition-delay: 0s;
+}
+
+.overlay-visible.loader-loaded .loader-status-text {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0.4s; /* Wait for circle to completely disappear first */
+}
+
+/* Class added via JS when loaded */
+.loader-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Class added via JS to hide the video and show the static poster background underneath */
+.video-hidden {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   ANIMATIONS
+   ========================================================================== */
+@keyframes spinClockwise {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes spinCounterClockwise {
+  0% { transform: rotate(360deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes corePulse {
+  0%, 100% {
+    r: 4px;
+    fill: #d4af37;
+    filter: drop-shadow(0 0 4px rgba(212, 175, 55, 0.7));
+    opacity: 0.8;
+  }
+  50% {
+    r: 6.5px;
+    fill: #ffea85;
+    filter: drop-shadow(0 0 12px #ffea85);
+    opacity: 1;
+  }
+}
+
+@keyframes circleBreathe {
+  0%, 100% {
+    transform: scale(0.95);
+    filter: drop-shadow(0 0 6px rgba(66, 55, 25, 0.3));
+  }
+  50% {
+    transform: scale(1.05);
+    filter: drop-shadow(0 0 14px rgba(112, 91, 42, 0.6));
+  }
+}
+
+@keyframes pulseText {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* ==========================================================================
+   HOLOGRAM PROJECTION SYSTEM
+   ========================================================================== */
+.hologram-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4; /* Above video, above canvas, below loader overlay text if wanted, or combined */
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+/* Reveal when loader is completed */
+.overlay-visible .hologram-container {
+  opacity: 1;
+}
+
+/* Hologram Hovering Badge */
+.hologram-badge {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: floatHologram 4s infinite ease-in-out;
+}
+
+.hologram-svg {
+  width: 280px;
+  height: 112px;
+  filter: url(#hologram-glow);
+  filter: drop-shadow(0 0 12px rgba(212, 175, 55, 0.3));
+}
+
+/* Glowing outline letters styling for DSC */
+.hologram-outline {
+  stroke: #ffffff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.8));
+}
+
+/* Projection Light Cone rising from the lower map center */
+.hologram-cone {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 280px; /* Matches the exact width of the SVG container */
+  height: 250px;
+  background: linear-gradient(to top, rgba(212, 175, 55, 0) 0%, rgba(212, 175, 55, 0.12) 60%, rgba(212, 175, 55, 0.22) 100%);
+  clip-path: polygon(17.5% 0%, 82.5% 0%, 53% 100%, 47% 100%); /* Top width aligns exactly to the outer boundaries of DSC letters */
+  mix-blend-mode: screen;
+  filter: blur(2px);
+  animation: pulseCone 3s infinite ease-in-out;
+  transform-origin: bottom center;
+}
+
+/* Animations */
+@keyframes floatHologram {
+  0%, 100% {
+    transform: translate(-50%, -53%);
+    filter: drop-shadow(0 5px 15px rgba(212, 175, 55, 0.3));
+  }
+  50% {
+    transform: translate(-50%, -47%);
+    filter: drop-shadow(0 20px 30px rgba(212, 175, 55, 0.6));
+  }
+}
+
+@keyframes pulseCone {
+  0%, 100% {
+    opacity: 0.5;
+    transform: translateX(-50%) scaleX(0.9);
+  }
+  50% {
+    opacity: 0.8;
+    transform: translateX(-50%) scaleX(1.1);
+  }
+}
+
+@keyframes flickerText {
+  0%, 19.999%, 22%, 62.999%, 64%, 64.999%, 70%, 100% {
+    opacity: 0.99;
+  }
+  20%, 21.999%, 63%, 63.999%, 65%, 69.999% {
+    opacity: 0.4;
+  }
+}
+
+/* ==========================================================================
+   MOBILE & TABLET RESPONSIVENESS
+   ========================================================================== */
+@media (max-width: 480px) {
+  .hologram-svg {
+    width: 220px;
+    height: 88px;
+  }
+
+  .hologram-cone {
+    width: 220px;
+    height: 190px;
+    top: 42%;
+  }
+
+  .hologram-badge {
+    top: 40%;
+  }
+
+  .loader-status-text {
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+  }
+
+  .mystery-loader {
+    width: 60px;
+    height: 60px;
+  }
+
+  .loader-interaction-wrapper {
+    width: 240px;
+    height: 70px;
+  }
+  
+  .loader-overlay-content {
+    bottom: 6vh;
+  }
+}
+
+@media (max-height: 600px) {
+  .hologram-badge {
+    top: 35%;
+  }
+  .hologram-cone {
+    height: 150px;
+    top: 37%;
+  }
+  .loader-overlay-content {
+    bottom: 2vh;
+  }
+}
